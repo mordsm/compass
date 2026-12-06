@@ -20,6 +20,7 @@ from app.routers import (
     gpt,
     growth,
     health,
+    health_tracking,
     mental_skills,
     progress,
     routines,
@@ -44,6 +45,7 @@ def create_app() -> FastAPI:
         ensure_drawmentor_running()
 
     app.include_router(health.router)
+    app.include_router(health_tracking.router)
     app.include_router(gpt.router)
     app.include_router(context.router)
     app.include_router(conversations.router)

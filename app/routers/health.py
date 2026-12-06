@@ -13,5 +13,7 @@ def root() -> RedirectResponse:
 
 @router.get("/api/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "service": "compass"}
+    from app.services.agent_permissions import COMPASS_POLICY_VERSION
+
+    return {"status": "ok", "service": "compass", "policy_version": COMPASS_POLICY_VERSION}
 

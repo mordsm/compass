@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from app.auth import require_actions_key
 from app.repository import CompassRepository
@@ -8,6 +8,28 @@ from app.schemas.common import WriteResult
 from app.schemas.tasks import UpsertTaskRequest
 
 router = APIRouter(prefix="/api/tasks", tags=["tasks"], dependencies=[Depends(require_actions_key)])
+
+
+@router.get("/open", operation_id="listOpenTasks")
+def list_open_tasks(
+    user_id: str = Query(default="moshe", min_length=1),
+    limit: int = Query(default=50, ge=1, le=200),
+) -> dict:
+    repo = CompassRepository()
+    tasks = repo.list_open_tasks(user_id=user_id, limit=limit)
+    repo.audit("tasks.list_open", user_id, {"count": len(tasks), "limit": limit})
+    return {"user_id": user_id, "count": len(tasks), "tasks": tasks}
+
+
+@router.get("/events", operation_id="listRecentEvents")
+def list_recent_events(
+    user_id: str = Query(default="moshe", min_length=1),
+    limit: int = Query(default=50, ge=1, le=200),
+) -> dict:
+    repo = CompassRepository()
+    events = repo.list_recent_events(user_id=user_id, limit=limit)
+    repo.audit("events.list_recent", user_id, {"count": len(events), "limit": limit})
+    return {"user_id": user_id, "count": len(events), "events": events}
 
 
 @router.post("/upsert", response_model=WriteResult, operation_id="upsertTask")

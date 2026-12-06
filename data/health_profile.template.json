@@ -1,0 +1,44 @@
+{
+  "is_template_dummy": true,
+  "instructions_he": "זהו קובץ תבנית דמה בלבד ללא מידע רפואי אמיתי. כדי להזין פרופיל אישי מקומי: העתק קובץ זה אל C:\\workspace\\compass\\data\\health_profile.local.json (מוחרג מ-git), שנה is_template_dummy ל-false, ומלא רק עובדות אישיות שלך.",
+  "user_id": "moshe",
+  "timezone": "Asia/Jerusalem",
+  "facts": [
+    {
+      "fact_type": "diagnosis",
+      "fact_key": "example_condition_placeholder",
+      "fact_value": "EXAMPLE_ONLY_REPLACE_LOCALLY",
+      "source": "clinician_summary_placeholder",
+      "verified_by": "clinician",
+      "verification_level": "clinician_documented",
+      "expires_at": null
+    },
+    {
+      "fact_type": "symptom",
+      "fact_key": "example_recurring_symptom_placeholder",
+      "fact_value": "EXAMPLE_ONLY_REPLACE_LOCALLY",
+      "source": "user_self_report",
+      "verified_by": "user",
+      "verification_level": "user_confirmed",
+      "expires_at": "2027-06-01T00:00:00Z"
+    },
+    {
+      "fact_type": "hypothesis",
+      "fact_key": "example_hypothesis_placeholder",
+      "fact_value": "EXAMPLE_ONLY_REPLACE_LOCALLY",
+      "source": "health_tracking_agent",
+      "verified_by": "system",
+      "verification_level": "system_inferred",
+      "expires_at": "2027-01-01T00:00:00Z"
+    },
+    {
+      "fact_type": "unknown",
+      "fact_key": "example_unknown_placeholder",
+      "fact_value": "EXAMPLE_ONLY_REPLACE_LOCALLY",
+      "source": "user_self_report",
+      "verified_by": "user",
+      "verification_level": "unverified",
+      "expires_at": null
+    }
+  ]
+}

@@ -903,8 +903,161 @@ def init_db() -> None:
                 summary_json text not null,
                 created_at text not null
             );
+
+            create table if not exists raw_metrics (
+                id text primary key,
+                user_id text not null,
+                source_system text not null,
+                source_device text,
+                source_record_id text,
+                metric_type text not null,
+                unit text not null,
+                start_time text not null,
+                end_time text not null,
+                value real,
+                value_json text not null,
+                measurement_method text not null,
+                quality_flag text not null,
+                raw_payload text not null,
+                ingested_at text not null,
+                dedupe_key text not null unique,
+                superseded_by text
+            );
+
+            create index if not exists idx_raw_metrics_user_type_time
+            on raw_metrics(user_id, metric_type, start_time);
+
+            create table if not exists daily_summaries (
+                id text primary key,
+                user_id text not null,
+                local_date text not null,
+                timezone text not null,
+                metric_type text not null,
+                value real,
+                value_json text not null,
+                measurement_method text not null,
+                source_priority_used text,
+                day_state text not null,
+                is_partial_day integer not null,
+                expected_samples integer not null,
+                actual_samples integer not null,
+                coverage_ratio real not null,
+                freshness_minutes real,
+                confidence_level text not null,
+                baseline_version text not null,
+                last_source_sync_at text,
+                revision integer not null,
+                updated_at text not null,
+                unique(user_id, local_date, metric_type)
+            );
+
+            create table if not exists user_profile (
+                id text primary key,
+                user_id text not null,
+                fact_type text not null,
+                fact_key text not null,
+                fact_value text not null,
+                source text not null,
+                recorded_at text not null,
+                verified_by text not null,
+                verification_level text not null,
+                subject_verified_self integer not null,
+                expires_at text,
+                deleted_at text,
+                updated_at text not null
+            );
+
+            create index if not exists idx_user_profile_user_active
+            on user_profile(user_id, fact_type, deleted_at);
+
+            create table if not exists question_state (
+                question_id text primary key,
+                user_id text not null,
+                topic_key text not null,
+                question_text_he text not null,
+                trigger_reason text not null,
+                missing_info text not null,
+                decision_impacted text not null,
+                urgency text not null,
+                status text not null,
+                answer_value text,
+                answer_type text,
+                answer_valid_until text,
+                cooldown_hours integer not null,
+                last_asked_at text,
+                answered_at text,
+                asked_count integer not null,
+                created_at text not null,
+                updated_at text not null
+            );
+
+            create table if not exists active_interventions (
+                intervention_id text primary key,
+                user_id text not null,
+                title text not null,
+                justifying_finding text not null,
+                baseline_snapshot_json text not null,
+                micro_action text not null,
+                frequency text not null,
+                success_metric text not null,
+                evaluation_due_at text not null,
+                stop_conditions_json text not null,
+                status text not null,
+                execution_outcome text not null,
+                notes text,
+                created_at text not null,
+                updated_at text not null
+            );
+
+            create table if not exists sync_runs (
+                run_id text primary key,
+                user_id text not null,
+                source_system text not null,
+                window_start text not null,
+                window_end text not null,
+                status text not null,
+                metrics_succeeded_json text not null,
+                metrics_failed_json text not null,
+                error_category text,
+                error_summary_redacted text,
+                records_ingested integer not null,
+                records_deduped integer not null,
+                late_updates_count integer not null,
+                fallback_short_window_used integer not null,
+                started_at text not null,
+                finished_at text not null
+            );
+
+            create table if not exists alert_log (
+                alert_id text primary key,
+                user_id text not null,
+                alert_key text not null unique,
+                rule_id text not null,
+                severity text not null,
+                category text not null,
+                title_he text not null,
+                body_he text not null,
+                status text not null,
+                snoozed_until text,
+                acknowledged_at text,
+                created_at text not null
+            );
+
+            create table if not exists consent_registry (
+                consent_id text primary key,
+                user_id text not null,
+                source_system text not null,
+                scope_list_json text not null,
+                access_mode text not null,
+                status text not null,
+                granted_at text not null,
+                revoked_at text,
+                last_verified_at text,
+                notes text
+            );
             """
         )
+        conn.commit()
         for alter_sql in [
             "alter table frogs add column preferred_time text default '08:30'",
             "alter table frogs add column window_end_time text default '11:30'",
@@ -913,8 +1066,10 @@ def init_db() -> None:
         ]:
             try:
                 conn.execute(alter_sql)
+                conn.commit()
             except Exception:
-                pass
+                if hasattr(conn, "_conn"):
+                    conn._conn.rollback()
 
 
 def json_dump(value: Any) -> str:

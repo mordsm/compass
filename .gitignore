@@ -9,4 +9,5 @@ data/*.db
 data/*.db-*
 data/*_token.json
 data/*_credentials.json
+data/health_profile.local.json
 logs/

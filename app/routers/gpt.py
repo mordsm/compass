@@ -18,6 +18,7 @@ from app.schemas.gpt import (
 )
 from app.services.assessment import AssessmentAdapter
 from app.services.context_service import ContextService
+from app.services.health_companion_client import HealthCompanionClient
 from app.services.self_trainer import SelfTrainerAdapter
 from app.services.system_status import local_system_status
 
@@ -132,12 +133,14 @@ def get_compass_morning_flat_v2(
     open_task_count = len(context.get("open_tasks", []))
     recent_event_count = len(context.get("recent_events", []))
     recent_daily_plan_count = len(context.get("recent_daily_plans", []))
+    health_line = HealthCompanionClient().get_short_morning_line(user_id=user_id)
     summary = (
         f"Compass morning brief for {user_id} on {target_date}. "
         f"Connected: {', '.join(connected) or 'none'}. "
         f"Disconnected: {', '.join(disconnected) or 'none'}. "
         f"Open tasks: {open_task_count}. Recent events: {recent_event_count}. "
         f"Warnings: {len(warnings)}."
+        + (f" מעקב בריאות: {health_line}" if health_line else "")
     )
     return {
         "success": True,
